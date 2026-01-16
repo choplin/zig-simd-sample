@@ -46,6 +46,16 @@ fn brightenSIMDSimple2(image: []u8) void {
     }
 }
 
+fn brightenSIMDBulk(image: []u8) void {
+    var idx: usize = 0;
+    const add_vec: @Vector(16, u8) = [_]u8{ 10, 10, 10, 0 } ** 4;
+    while (idx < image.len) : (idx += 16) {
+        const image_vec: @Vector(16, u8) = image[idx..][0..16].*;
+        const result_vec = image_vec +| add_vec;
+        image[idx..][0..16].* = result_vec;
+    }
+}
+
 fn brightenSIMD(image: []u8, comptime vector_size: usize) void {
     var idx: usize = 0;
     const repeat_count = @divExact(vector_size, 4);
@@ -93,7 +103,8 @@ pub fn main() !void {
     const height = 1080;
     const num_loop = 1000;
     benchmark(width, height, num_loop, brightenNaive, "brightenNaive");
-    benchmark(width, height, num_loop, brightenSIMDSimple, "brightenSIMDSimple");
-    benchmark(width, height, num_loop, brightenSIMDSimple2, "brightenSIMDSimple2");
-    benchmark(width, height, num_loop, brighten, "brighten");
+    // benchmark(width, height, num_loop, brightenSIMDSimple, "brightenSIMDSimple");
+    // benchmark(width, height, num_loop, brightenSIMDSimple2, "brightenSIMDSimple2");
+    benchmark(width, height, num_loop, brightenSIMDBulk, "brightenSIMDBulk");
+    // benchmark(width, height, num_loop, brighten, "brighten");
 }
